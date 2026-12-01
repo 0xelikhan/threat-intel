@@ -69,6 +69,10 @@ const BUILDERS = {
   // BGPv6.com IP detail page - prefix + ASN + RPKI status in a single
   // view. Successor to the now-dead bgpview.io.
   'BGPv6':           { ip: v => `https://bgpv6.com/ip/${enc(v)}` },
+  // azmap.dev tenant lookup - companion to m365_tenant_recon, surfaces
+  // the owning tenant brand + related-domain roster for any M365-anchor
+  // domain. Keyless public index.
+  'azmap':           { domain: v => `https://azmap.dev/d/${enc(v)}` },
   'OTX': {
     ip:     v => `https://otx.alienvault.com/indicator/ip/${enc(v)}`,
     domain: v => `https://otx.alienvault.com/indicator/domain/${enc(v)}`,

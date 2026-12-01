@@ -2213,6 +2213,31 @@ function _ocSources(result, ioc, type) {
     }
   }
 
+  // azmap.dev - domain-only. Resolves a domain to its Azure/M365
+  // tenant brand + related-domain count. Companion to m365_tenant;
+  // this one surfaces WHOSE tenant (not just that one exists). Very
+  // low related-domain count (0-1) is a strong impersonator signal.
+  if (d.azmap && d.azmap.found) {
+    const a = d.azmap;
+    const bits = [];
+    if (a.brand_name) bits.push(a.brand_name);
+    if (a.tenant_id)  bits.push(`tenant ${a.tenant_id.slice(0, 8)}...`);
+    if (a.related_count != null) {
+      bits.push(`${a.related_count} related domain${a.related_count !== 1 ? 's' : ''}`);
+    }
+    const c = a.related_count === 0 || a.related_count === 1 ? red
+            : a.related_count < 5 ? orange
+            : cyan;
+    out.push({
+      source: 'azmap',
+      label:  bits.join(' . '),
+      color:  c,
+      why:    a.related_count === 0 || a.related_count === 1
+        ? 'Tenant has 0-1 related domains - common for throwaway phishing anchors. Legitimate corporate tenants typically have 5-200 related domains (partners, subsidiaries, retired brands).'
+        : `Owning Entra tenant per azmap's public index. Related-domain count gives you a scale check - ${a.related_count} domains is consistent with a real organisation.`,
+    });
+  }
+
   // Round-15 M365 tenant recon - domain-only. Surfaces tenant ID, brand,
   // federation type, SharePoint / Azure App Service presence.
   if (d.m365_tenant && typeof d.m365_tenant === 'object' && d.m365_tenant.is_m365) {
@@ -2458,6 +2483,7 @@ function _ocSources(result, ioc, type) {
     phishing_classifier: 'Phishing URL classifier',
     // Round-15 (cti-expert): M365 tenant recon + admin endpoint classifier.
     m365_tenant:         'M365 tenant',
+    azmap:               'azmap',
     admin_endpoint:      'Admin endpoint',
     // Round-16: email + crypto enrichers.
     ofac_sdn:            'OFAC SDN',

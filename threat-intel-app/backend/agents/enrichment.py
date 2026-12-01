@@ -1754,6 +1754,22 @@ async def enrich_domain(session, domain: str, keys: dict) -> dict:
                 data["m365_tenant"] = m365
     except Exception as _e:
         _log.debug("m365 tenant recon failed for %s: %s", domain, _e)
+
+    # azmap.dev keyless lookup. Companion to m365_tenant_recon:
+    #   m365_tenant_recon tells us IF a domain is M365-federated.
+    #   azmap.dev tells us WHOSE tenant (brand) and what ELSE they own.
+    # The related-domain count is the high-signal field - a legit
+    # corporate tenant has 5-200 related domains; a single-domain
+    # "tenant" is usually a throwaway phishing anchor. ALWAYS run, not
+    # just when m365_tenant_recon fires - the azmap index covers both
+    # tenants that answer getuserrealm and ones that don't.
+    try:
+        from intel.azmap import lookup_by_domain as _azmap_lookup
+        azmap = await _azmap_lookup(session, domain)
+        if azmap and (azmap.get("found") or azmap.get("error")):
+            data["azmap"] = azmap
+    except Exception as _e:
+        _log.debug("azmap lookup failed for %s: %s", domain, _e)
     # crt.sh Certificate Transparency - free, no key. Every cert issued
     # for the domain or a subdomain. Recent bursts / SANs pointing at
     # unrelated brands = phishing-infra prep signal.
