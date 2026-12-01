@@ -875,11 +875,7 @@ analyst's UI strips them out, so writing them is wasted tokens."""
             ),
             "escalation_steps":    [],
             "intelligence_gaps":   [],
-            "analyst_caveats":     [
-                "Verdict produced by deterministic tier framework rather "
-                "than LLM analysis. If this alert's context differs from a "
-                "routine known-good pattern, re-analyze with an analyst note."
-            ],
+            "analyst_caveats":     [],
         }
         _log.info("response.fast_path skip: saved LLM call (%.2fs elapsed to gate)",
                   time.perf_counter() - _t_saved)
